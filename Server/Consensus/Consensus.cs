@@ -76,6 +76,15 @@ public sealed class ConsensusCluster
             }
 
             var available = _nodes.Where(n => n.IsAvailable).ToArray();
+            if (available.Length < Majority)
+            {
+                _leaderId = null;
+
+                Log($"Election failed: quorum not reached (available={available.Length}; majority={Majority})");
+
+                return $"Невозможно выбрать лидера: доступно узлов " +
+                       $"{available.Length}/{_nodes.Length}; требуется большинство {Majority}.";
+            }
             if (available.Length == 0)
             {
                 _leaderId = null;
